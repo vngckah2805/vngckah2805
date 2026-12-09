@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chinh Phục Chuyên Đề: Chất Khí & Khí Lí Tưởng</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 15% 15%, #0f172a 0%, #020617 55%, #090d16 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Hiệu ứng nền hạt phân tử chuyển động nhẹ */
+    #gas-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    /* Glassmorphism card */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+      50% { box-shadow: 0 0 22px 4px rgba(34, 197, 94, 0.28); }
+    }
+
+    .animate-shake {
+      animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .animate-pop {
+      animation: popIn 0.3s ease-out forwards;
+    }
+
+    .animate-correct-glow {
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    /* Tùy chỉnh nút phương án trắc nghiệm */
+    .option-btn {
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .option-btn:not(:disabled):hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .option-btn:not(:disabled):active {
+      transform: scale(0.99);
+    }
+
+    /* Trạng thái ĐÚNG (Xanh lá) */
+    .option-correct {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.92), rgba(21, 128, 61, 0.95)) !important;
+      border-color: #4ade80 !important;
+      color: #ffffff !important;
+      box-shadow: 0 10px 25px -5px rgba(34, 197, 94, 0.45);
+    }
+
+    /* Trạng thái SAI (Đỏ) */
+    .option-wrong {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.88), rgba(185, 28, 28, 0.92)) !important;
+      border-color: #f87171 !important;
+      color: #ffffff !important;
+      box-shadow: 0 8px 20px -5px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Scrollbar tinh tế */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Nền mô phỏng phân tử khí chuyển động hỗn loạn -->
+  <canvas id="gas-canvas"></canvas>
+
+  <!-- Container chính -->
+  <div class="relative z-10 max-w-4xl mx-auto px-4 py-6 sm:py-8 flex flex-col min-h-screen">
+    
+    <!-- Header Bar -->
+    <header class="glass-panel rounded-2xl p-4 sm:p-5 mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
+          <!-- Icon nguyên tử / phân tử khí -->
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)" />
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)" />
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(90 12 12)" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400 block">Vật Lí 12 • Trò Chơi Ôn Tập</span>
+          <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight">
+            Chinh Phục Chuyên Đề: Chất Khí &amp; Khí Lí Tưởng
+          </h1>
+        </div>
+      </div>
+
+      <!-- Controls: Sound, Score, Reset -->
+      <div class="flex items-center justify-between sm:justify-end gap-2.5">
+        <!-- Điểm lần đầu -->
+        <div class="px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/70 flex items-center gap-2" title="Số câu trả lời đúng ngay lần đầu">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-xs text-slate-300">Chuẩn xác:</span>
+          <span id="first-try-badge" class="text-xs font-bold font-mono-num text-emerald-400">0/20</span>
+        </div>
+
+        <!-- Nút Bật/Tắt âm thanh -->
+        <button id="sound-toggle-btn" type="button" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-slate-200 transition" title="Bật / Tắt âm thanh">
+          <svg id="sound-on-icon" class="w-5 h-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="sound-off-icon" class="w-5 h-5 text-slate-500 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Nút Chơi lại -->
+        <button id="reset-game-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 hover:border-rose-500/50 hover:text-rose-300 border border-slate-700/70 text-xs font-semibold text-slate-300 transition flex items-center gap-1.5" title="Làm lại từ đầu">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Chơi lại</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Thanh tiến trình & Bộ chọn nhanh câu hỏi -->
+    <section id="progress-section" class="glass-panel rounded-2xl p-4 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span id="part-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+            PHẦN A • TRẮC NGHIỆM
+          </span>
+          <span id="question-counter" class="text-sm font-bold text-slate-200 font-mono-num">
+            Câu 1 / 20
+          </span>
+        </div>
+        <span id="completed-text" class="text-xs text-slate-400">
+          Đã hoàn thành: <strong class="text-white">0</strong>/20 câu
+        </span>
+      </div>
+
+      <!-- Thanh Progress Bar -->
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-3.5 border border-slate-700/50">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-400 transition-all duration-500 rounded-full" style="width: 5%;"></div>
+      </div>
+
+      <!-- Dải 20 ô số câu hỏi để theo dõi trực quan -->
+      <div id="question-pills" class="grid grid-cols-10 sm:grid-cols-20 gap-1.5">
+        <!-- Render bằng JS -->
+      </div>
+    </section>
+
+    <!-- Khu vực Thẻ Câu Hỏi Chính -->
+    <main id="quiz-main" class="glass-panel rounded-3xl p-5 sm:p-8 flex-1 flex flex-col justify-between animate-pop">
+      <div>
+        <!-- Tiêu đề câu hỏi -->
+        <div class="flex items-start gap-3.5 mb-6">
+          <div id="q-number-box" class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/30 text-sky-300 font-extrabold font-mono-num text-lg flex items-center justify-center shrink-0 mt-0.5">
+            1
+          </div>
+          <div class="flex-1">
+            <p id="question-text" class="text-base sm:text-xl font-semibold text-white leading-relaxed">
+              <!-- Nội dung câu hỏi -->
+            </p>
+          </div>
+        </div>
+
+        <!-- Vùng tương tác PHẦN A: 4 phương án trắc nghiệm -->
+        <div id="mcq-container" class="grid grid-cols-1 gap-3.5">
+          <!-- 4 nút A, B, C, D render bằng JS -->
+        </div>
+
+        <!-- Vùng tương tác PHẦN B: Câu hỏi trả lời ngắn -->
+        <div id="short-answer-container" class="hidden space-y-4">
+          <div class="bg-slate-900/70 border border-slate-700/80 rounded-2xl p-4 sm:p-5">
+            <label for="short-answer-input" class="block text-xs font-semibold uppercase tracking-wider text-sky-400 mb-2">
+              Nhập kết quả số của bạn:
+            </label>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input
+                id="short-answer-input"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="Ví dụ: 4 hoặc 6,21..."
+                class="flex-1 px-4 py-3.5 rounded-xl bg-slate-800/90 border-2 border-slate-600 text-white font-mono-num text-lg font-bold placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:border-sky-400 transition"
+              />
+              <button
+                id="check-short-btn"
+                type="button"
+                class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-sky-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2 shrink-0"
+              >
+                <span>Kiểm tra</span>
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+            </div>
+            <p class="text-xs text-slate-400 mt-2.5 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Mẹo: Có thể dùng dấu phẩy <code class="text-slate-200 bg-slate-800 px-1 rounded">,</code> hoặc dấu chấm <code class="text-slate-200 bg-slate-800 px-1 rounded">.</code> cho số thập phân.</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Hộp phản hồi (Xanh lá khi đúng / Đỏ khi sai) -->
+        <div id="feedback-box" class="hidden mt-5 rounded-2xl p-4 sm:p-5 border transition-all duration-300">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+              <!-- Icon Đúng / Sai -->
+            </div>
+            <div class="flex-1 space-y-1.5">
+              <h3 id="feedback-title" class="font-bold text-base"></h3>
+              <p id="feedback-official-answer" class="hidden text-sm font-bold text-emerald-200 bg-emerald-950/60 border border-emerald-500/30 px-3 py-2 rounded-xl"></p>
+              <p id="feedback-explanation" class="text-sm leading-relaxed opacity-95"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh điều hướng dưới cùng -->
+      <div class="mt-8 pt-5 border-t border-slate-800 flex items-center justify-between gap-3">
+        <button
+          id="prev-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-sm font-semibold text-slate-200 transition flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Câu trước</span>
+        </button>
+
+        <div id="status-hint" class="text-xs text-slate-400 text-center hidden sm:block">
+          Chọn đáp án đúng để mở khóa câu tiếp theo
+        </div>
+
+        <button
+          id="next-btn"
+          type="button"
+          disabled
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-slate-700 disabled:shadow-none border border-emerald-400/40 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition flex items-center gap-2"
+        >
+          <span id="next-btn-text">Câu tiếp theo</span>
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- Màn hình Tổng Kết (End Screen) -->
+    <section id="end-screen" class="hidden glass-panel rounded-3xl p-6 sm:p-10 text-center animate-pop my-auto">
+      <div class="w-20 h-20 mx-auto mb-5 rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-2xl shadow-emerald-500/30">
+        <svg class="w-11 h-11 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+        </svg>
+      </div>
+
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-3">
+        Hoàn Thành Xuất Sắc
+      </span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+        Chúc Mừng Bạn Đã Chinh Phục Trọn Bộ 20 Câu Hỏi!
+      </h2>
+      <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-7">
+        Bạn đã nắm vững các kiến thức trọng tâm về Thuyết động học phân tử, Định luật Boyle, Định luật Charles và Phương trình trạng thái khí lí tưởng.
+      </p>
+
+      <!-- Thống kê kết quả -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8">
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4">
+          <div class="text-xs text-slate-400 mb-1">Tổng số câu hoàn thành</div>
+          <div class="text-2xl font-extrabold font-mono-num text-emerald-400">20 / 20</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4">
+          <div class="text-xs text-slate-400 mb-1">Đúng ngay lần thử đầu</div>
+          <div id="final-first-try" class="text-2xl font-extrabold font-mono-num text-sky-400">0 / 20</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4">
+          <div class="text-xs text-slate-400 mb-1">Tỉ lệ chuẩn xác lần đầu</div>
+          <div id="final-accuracy" class="text-2xl font-extrabold font-mono-num text-amber-400">0%</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="review-questions-btn" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm transition">
+          Xem lại các câu hỏi &amp; lời giải
+        </button>
+        <button id="play-again-btn" type="button" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/30 transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Chơi lại từ đầu</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer nhỏ gọn -->
+    <footer class="mt-5 text-center text-xs text-slate-500">
+      Chuyên đề: Chất khí và Khí lí tưởng • Học tập tương tác Vật Lí
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * DỮ LIỆU ĐẦY ĐỦ 20 CÂU HỎI (15 TRẮC NGHIỆM + 5 TRẢ LỜI NGẮN)
+     */
+    const QUESTIONS = [
+      // ==================== PHẦN A: 15 CÂU TRẮC NGHIỆM ====================
+      {
+        id: 1,
+        type: 'mcq',
+        question: 'Theo mô hình động học phân tử chất khí, phát biểu nào sau đây đúng về chuyển động của các phân tử khí lí tưởng?',
+        options: [
+          { key: 'A', text: 'Các phân tử khí đứng yên khi nhiệt độ bằng 0 K và chỉ chuyển động khi có tác dụng của trọng lực.' },
+          { key: 'B', text: 'Các phân tử khí chuyển động hỗn loạn không ngừng và chỉ tương tác với nhau khi va chạm trực tiếp.' },
+          { key: 'C', text: 'Các phân tử khí luôn hút nhau mạnh nên giữ nguyên khoảng cách cố định như chất rắn.' },
+          { key: 'D', text: 'Các phân tử khí chỉ chuyển động theo quỹ đạo tròn xung quanh tâm bình chứa.' }
+        ],
+        correctKey: 'B',
+        explanation: 'Chất khí gồm các phân tử chuyển động hỗn loạn không ngừng và chỉ tương tác với nhau khi va chạm trực tiếp.'
+      },
+      {
+        id: 2,
+        type: 'mcq',
+        question: 'Theo mô hình động học phân tử chất khí, các phân tử khí chuyển động như thế nào?',
+        options: [
+          { key: 'A', text: 'Dao động quanh vị trí cân bằng cố định.' },
+          { key: 'B', text: 'Hỗn loạn, không ngừng và va chạm đàn hồi vào nhau cũng như thành bình.' },
+          { key: 'C', text: 'Chỉ chuyển động theo một chiều cố định.' },
+          { key: 'D', text: 'Đứng yên khi nhiệt độ không đổi.' }
+        ],
+        correctKey: 'B',
+        explanation: 'Các phân tử khí chuyển động hỗn loạn, không ngừng và va chạm đàn hồi vào nhau cũng như vào thành bình chứa.'
+      },
+      {
+        id: 3,
+        type: 'mcq',
+        question: 'Theo thuyết động học phân tử chất khí, nguyên nhân trực tiếp gây ra áp suất của chất khí lên thành bình chứa là gì?',
+        options: [
+          { key: 'A', text: 'Khối lượng riêng lớn của chất khí.' },
+          { key: 'B', text: 'Lực hút tĩnh điện giữa các phân tử khí và thành bình.' },
+          { key: 'C', text: 'Các phân tử khí chuyển động hỗn loạn và va chạm đàn hồi liên tục vào thành bình.' },
+          { key: 'D', text: 'Sự chênh lệch áp suất giữa bên trong và bên ngoài bình.' }
+        ],
+        correctKey: 'C',
+        explanation: 'Các phân tử khí va chạm đàn hồi liên tục vào thành bình, truyền động lượng cho thành bình tạo nên áp suất chất khí.'
+      },
+      {
+        id: 4,
+        type: 'mcq',
+        question: 'Động năng tịnh tiến trung bình của phân tử khí lí tưởng phụ thuộc trực tiếp vào đại lượng nào sau đây?',
+        options: [
+          { key: 'A', text: 'Khối lượng mol của chất khí.' },
+          { key: 'B', text: 'Thể tích bình chứa khí.' },
+          { key: 'C', text: 'Nhiệt độ tuyệt đối T của khối khí.' },
+          { key: 'D', text: 'Số lượng phân tử khí trong bình.' }
+        ],
+        correctKey: 'C',
+        explanation: 'E<sub>đ</sub> = (3/2)kT nên động năng tịnh tiến trung bình chỉ phụ thuộc trực tiếp vào nhiệt độ tuyệt đối T.'
+      },
+      {
+        id: 5,
+        type: 'mcq',
+        question: 'Quá trình đẳng nhiệt là quá trình biến đổi trạng thái của một khối lượng khí xác định trong đó đại lượng nào sau đây được giữ không đổi?',
+        options: [
+          { key: 'A', text: 'Áp suất.' },
+          { key: 'B', text: 'Thể tích.' },
+          { key: 'C', text: 'Nhiệt độ.' },
+          { key: 'D', text: 'Khối lượng.' }
+        ],
+        correctKey: 'C',
+        explanation: 'Quá trình đẳng nhiệt là quá trình biến đổi trạng thái khi nhiệt độ T được giữ không đổi.'
+      },
+      {
+        id: 6,
+        type: 'mcq',
+        question: 'Theo định luật Charles, khi áp suất của một lượng khí lí tưởng xác định được giữ không đổi thì đại lượng nào sau đây tỉ lệ thuận với nhau?',
+        options: [
+          { key: 'A', text: 'Thể tích V và nhiệt độ Celsius t.' },
+          { key: 'B', text: 'Thể tích V và nhiệt độ tuyệt đối T.' },
+          { key: 'C', text: 'Áp suất p và nhiệt độ tuyệt đối T.' },
+          { key: 'D', text: 'Thể tích V và khối lượng riêng.' }
+        ],
+        correctKey: 'B',
+        explanation: 'Theo định luật Charles, khi áp suất không đổi, thể tích V tỉ lệ thuận với nhiệt độ tuyệt đối T (T = t + 273).'
+      },
+      {
+        id: 7,
+        type: 'mcq',
+        question: 'Trong quá trình đẳng áp, thể tích của một lượng khí xác định:',
+        options: [
+          { key: 'A', text: 'Tỉ lệ thuận với nhiệt độ tuyệt đối.' },
+          { key: 'B', text: 'Tỉ lệ nghịch với nhiệt độ tuyệt đối.' },
+          { key: 'C', text: 'Không thay đổi.' },
+          { key: 'D', text: 'Tỉ lệ thuận với áp suất.' }
+        ],
+        correctKey: 'A',
+        explanation: 'Trong quá trình đẳng áp, thể tích của một lượng khí xác định tỉ lệ thuận với nhiệt độ tuyệt đối T.'
+      },
+      {
+        id: 8,
+        type: 'mcq',
+        question: 'Để chứng minh được phương trình trạng thái của khí lí tưởng, ta có thể vận dụng kết hợp hai định luật nào sau đây?',
+        options: [
+          { key: 'A', text: 'Định luật Boyle và định luật Charles.' },
+          { key: 'B', text: 'Định luật Boyle và định luật khúc xạ.' },
+          { key: 'C', text: 'Định luật Charles và định luật phản xạ.' },
+          { key: 'D', text: 'Định luật Newton và định luật Boyle.' }
+        ],
+        correctKey: 'A',
+        explanation: 'Phương trình trạng thái được xây dựng bằng cách kết hợp quá trình đẳng nhiệt (định luật Boyle) và đẳng áp (định luật Charles).'
+      },
+      {
+        id: 9,
+        type: 'mcq',
+        question: 'Công thức phương trình trạng thái của khí lí tưởng là:',
+        options: [
+          { key: 'A', text: 'pV = nRT.' },
+          { key: 'B', text: 'pT = nRV.' },
+          { key: 'C', text: 'p/V = nRT.' },
+          { key: 'D', text: 'pV = R/T.' }
+        ],
+        correctKey: 'A',
+        explanation: 'Phương trình trạng thái khí lí tưởng (Clapeyron) là pV = nRT.'
+      },
+      {
+        id: 10,
+        type: 'mcq',
+        question: 'Khẳng định nào sau đây về hằng số khí lí tưởng R là đúng?',
+        options: [
+          { key: 'A', text: 'Giá trị của R thay đổi tùy thuộc vào loại khí.' },
+          { key: 'B', text: 'Giá trị của R chỉ đúng cho khí Oxygen.' },
+          { key: 'C', text: 'Đại lượng R có cùng một giá trị đối với mọi chất khí.' },
+          { key: 'D', text: 'Giá trị của R phụ thuộc vào khối lượng của khối khí.' }
+        ],
+        correctKey: 'C',
+        explanation: 'R ≈ 8,31 J/(mol·K) có cùng một giá trị đối với mọi chất khí.'
+      },
+      {
+        id: 11,
+        type: 'mcq',
+        question: 'Trong quá trình đẳng nhiệt của một lượng khí xác định, nếu thể tích giảm 2 lần thì áp suất sẽ:',
+        options: [
+          { key: 'A', text: 'Giảm 2 lần.' },
+          { key: 'B', text: 'Không đổi.' },
+          { key: 'C', text: 'Tăng 2 lần.' },
+          { key: 'D', text: 'Tăng 4 lần.' }
+        ],
+        correctKey: 'C',
+        explanation: 'Theo định luật Boyle (p<sub>1</sub>V<sub>1</sub> = p<sub>2</sub>V<sub>2</sub>), áp suất tỉ lệ nghịch với thể tích nên V giảm 2 lần thì p tăng 2 lần.'
+      },
+      {
+        id: 12,
+        type: 'mcq',
+        question: 'Khi một khí lí tưởng dãn nở đẳng nhiệt thì số phân tử khí trong một đơn vị thể tích sẽ:',
+        options: [
+          { key: 'A', text: 'Tăng tỉ lệ nghịch với áp suất.' },
+          { key: 'B', text: 'Giảm tỉ lệ thuận với áp suất.' },
+          { key: 'C', text: 'Không thay đổi.' },
+          { key: 'D', text: 'Tăng không tỉ lệ với áp suất.' }
+        ],
+        correctKey: 'B',
+        explanation: 'Khi dãn nở đẳng nhiệt, V tăng nên p giảm và mật độ phân tử n = N/V cũng giảm theo tỉ lệ tương ứng với áp suất.'
+      },
+      {
+        id: 13,
+        type: 'mcq',
+        question: 'Một lượng khí xác định có thể tích 4 lít ở áp suất 2 atm. Khi nhiệt độ không đổi, áp suất tăng lên 4 atm thì thể tích khí là:',
+        options: [
+          { key: 'A', text: '1 lít.' },
+          { key: 'B', text: '2 lít.' },
+          { key: 'C', text: '4 lít.' },
+          { key: 'D', text: '8 lít.' }
+        ],
+        correctKey: 'B',
+        explanation: 'p<sub>1</sub>V<sub>1</sub> = p<sub>2</sub>V<sub>2</sub> ⇒ V<sub>2</sub> = (2 · 4) / 4 = 2 lít.'
+      },
+      {
+        id: 14,
+        type: 'mcq',
+        question: 'Nén đẳng nhiệt một lượng khí xác định từ thể tích 6,0 lít xuống còn 2,0 lít. Nếu áp suất ban đầu là 100 kPa thì áp suất lúc sau bằng bao nhiêu?',
+        options: [
+          { key: 'A', text: '33,3 kPa.' },
+          { key: 'B', text: '150 kPa.' },
+          { key: 'C', text: '300 kPa.' },
+          { key: 'D', text: '600 kPa.' }
+        ],
+        correctKey: 'C',
+        explanation: 'p<sub>2</sub> = (p<sub>1</sub>V<sub>1</sub>) / V<sub>2</sub> = (100 · 6,0) / 2,0 = 300 kPa.'
+      },
+      {
+        id: 15,
+        type: 'mcq',
+        question: 'Một xilanh có piston di chuyển được, bên trong chứa lượng không khí ở áp suất 10<sup>5</sup> Pa. Tiết diện ngang của xilanh là 10 cm<sup>2</sup>. Ban đầu chiều dài cột không khí là 20 cm. Ép từ từ piston vào sâu thêm 5 cm (nhiệt độ không đổi). Áp suất của không khí trong xilanh lúc này xấp xỉ bằng:',
+        options: [
+          { key: 'A', text: '1,33 · 10<sup>5</sup> Pa.' },
+          { key: 'B', text: '0,75 · 10<sup>5</sup> Pa.' },
+          { key: 'C', text: '2,00 · 10<sup>5</sup> Pa.' },
+          { key: 'D', text: '1,25 · 10<sup>5</sup> Pa.' }
+        ],
+        correctKey: 'A',
+        explanation: 'p<sub>1</sub>l<sub>1</sub> = p<sub>2</sub>l<sub>2</sub> ⇒ p<sub>2</sub> = (10<sup>5</sup> · 20) / (20 - 5) ≈ 1,33 · 10<sup>5</sup> Pa.'
+      },
+
+      // ==================== PHẦN B: 5 CÂU TRẢ LỜI NGẮN ====================
+      {
+        id: 16,
+        type: 'short',
+        question: 'Một lượng khí có thể tích 3 lít ở nhiệt độ 27°C. Khi áp suất không đổi, nung nóng khí đến 127°C. Tính thể tích của khí sau khi nung nóng (đơn vị: lít).',
+        acceptedValues: [4],
+        officialAnswer: '4 (lít)',
+        explanation: 'Đổi T<sub>1</sub> = 27 + 273 = 300 K; T<sub>2</sub> = 127 + 273 = 400 K. Áp dụng định luật Charles: V<sub>2</sub> = V<sub>1</sub> · (T<sub>2</sub> / T<sub>1</sub>) = 3 · (400 / 300) = 4 lít.'
+      },
+      {
+        id: 17,
+        type: 'short',
+        question: 'Một bình kín chứa khí lí tưởng ở áp suất 2 atm và nhiệt độ 27°C. Khi nung nóng bình đến 177°C (coi thể tích không đổi), áp suất khí trong bình là bao nhiêu atm?',
+        acceptedValues: [3],
+        officialAnswer: '3 (atm)',
+        explanation: 'Đổi T<sub>1</sub> = 300 K; T<sub>2</sub> = 177 + 273 = 450 K. Quá trình đẳng tích: p<sub>2</sub> = p<sub>1</sub> · (T<sub>2</sub> / T<sub>1</sub>) = 2 · (450 / 300) = 3 atm.'
+      },
+      {
+        id: 18,
+        type: 'short',
+        question: 'Tính động năng tịnh tiến trung bình của phân tử khí lí tưởng ở 27°C (lấy k = 1,38 · 10<sup>-23</sup> J/K, làm tròn đến 2 chữ số thập phân theo hệ số 10<sup>-21</sup> J).',
+        acceptedValues: [6.21],
+        officialAnswer: '6,21 (tức 6,21 · 10<sup>-21</sup> J)',
+        explanation: 'T = 27 + 273 = 300 K. E<sub>đ</sub> = (3/2)kT = 1,5 · 1,38 · 10<sup>-23</sup> · 300 = 6,21 · 10<sup>-21</sup> J.'
+      },
+      {
+        id: 19,
+        type: 'short',
+        question: 'Một bọt khí nổi từ đáy giếng sâu 6 m lên mặt nước. Coi áp suất khí quyển là 1,013 · 10<sup>5</sup> Pa, khối lượng riêng của nước giếng là 1003 kg/m<sup>3</sup>, lấy g = 10 m/s<sup>2</sup> và nhiệt độ của nước giếng không đổi theo độ sâu. Khi lên tới mặt nước, thể tích của bọt khí tăng lên bao nhiêu lần (làm tròn kết quả đến chữ số hàng đơn vị)?',
+        acceptedValues: [2],
+        officialAnswer: '2 (lần)',
+        explanation: 'Áp suất ở đáy giếng: p = p<sub>0</sub> + Dgh = 1,013·10<sup>5</sup> + 1003·10·6 = 1,6148·10<sup>5</sup> Pa. Theo định luật Boyle: V<sub>0</sub> / V = p / p<sub>0</sub> = 1,6148 / 1,013 ≈ 1,59. Làm tròn đến hàng đơn vị được 2.'
+      },
+      {
+        id: 20,
+        type: 'short',
+        question: 'Bóng thám không được sử dụng để thu thập thông tin về môi trường không khí và thời tiết. Bóng thường được bơm khí hiếm nhẹ hơn không khí, nhờ đó có thể bay lên các tầng không khí khác nhau để thu thập thông tin về nhiệt độ, độ ẩm, áp suất, tốc độ gió,... Người ta muốn chế tạo một bóng thám không (hình cầu) có thể tăng bán kính lên tới 11 m khi bay ở tầng khí quyển có áp suất 0,3 · 10<sup>5</sup> Pa và nhiệt độ 200 K. Hỏi bán kính của bóng khi vừa bơm xong phải bằng bao nhiêu m? (Làm tròn kết quả đến 2 chữ số sau dấu phẩy thập phân). Biết bóng được bơm ở áp suất 1,02 · 10<sup>5</sup> Pa và nhiệt độ 300 K.',
+        acceptedValues: [8.37],
+        officialAnswer: '8,37 (m)',
+        explanation: 'Vì V = (4/3)πR<sup>3</sup>, áp dụng phương trình trạng thái: (p<sub>1</sub> · R<sub>1</sub><sup>3</sup>) / T<sub>1</sub> = (p<sub>2</sub> · R<sub>2</sub><sup>3</sup>) / T<sub>2</sub> ⇒ R<sub>1</sub><sup>3</sup> = (0,3 · 11<sup>3</sup> · 300) / (200 · 1,02) ≈ 587,206 ⇒ R<sub>1</sub> ≈ 8,37 m.'
+      }
+    ];
+
+    /**
+     * BỘ TẠO ÂM THANH PHẢN HỒI BẰNG WEB AUDIO API
+     */
+    const SoundFX = {
+      enabled: true,
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playCorrect() {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.32);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.34);
+          });
+        } catch (e) {}
+      },
+      playWrong() {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.24);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } catch (e) {}
+      },
+      playVictory() {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.15, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.45);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.48);
+          });
+        } catch (e) {}
+      }
+    };
+
+    /**
+     * TRẠNG THÁI TRÒ CHƠI
+     */
+    let currentIndex = 0;
+    let questionStates = [];
+
+    function createInitialStates() {
+      return QUESTIONS.map((q) => ({
+        solved: false,
+        firstTryCorrect: null, // true nếu đúng ngay lần đầu, false nếu từng sai
+        wrongKeys: [],         // Dành cho trắc nghiệm: danh sách key đã chọn sai
+        lastWrongFeedback: '', // Thông báo lỗi gần nhất
+        userInput: ''          // Dành cho trả lời ngắn
+      }));
+    }
+
+    /**
+     * THAM CHIẾU DOM
+     */
+    const els = {
+      firstTryBadge: document.getElementById('first-try-badge'),
+      soundToggleBtn: document.getElementById('sound-toggle-btn'),
+      soundOnIcon: document.getElementById('sound-on-icon'),
+      soundOffIcon: document.getElementById('sound-off-icon'),
+      resetGameBtn: document.getElementById('reset-game-btn'),
+
+      progressSection: document.getElementById('progress-section'),
+      partBadge: document.getElementById('part-badge'),
+      questionCounter: document.getElementById('question-counter'),
+      completedText: document.getElementById('completed-text'),
+      progressBar: document.getElementById('progress-bar'),
+      questionPills: document.getElementById('question-pills'),
+
+      quizMain: document.getElementById('quiz-main'),
+      qNumberBox: document.getElementById('q-number-box'),
+      questionText: document.getElementById('question-text'),
+      mcqContainer: document.getElementById('mcq-container'),
+
+      shortAnswerContainer: document.getElementById('short-answer-container'),
+      shortAnswerInput: document.getElementById('short-answer-input'),
+      checkShortBtn: document.getElementById('check-short-btn'),
+
+      feedbackBox: document.getElementById('feedback-box'),
+      feedbackIcon: document.getElementById('feedback-icon'),
+      feedbackTitle: document.getElementById('feedback-title'),
+      feedbackOfficialAnswer: document.getElementById('feedback-official-answer'),
+      feedbackExplanation: document.getElementById('feedback-explanation'),
+
+      prevBtn: document.getElementById('prev-btn'),
+      nextBtn: document.getElementById('next-btn'),
+      nextBtnText: document.getElementById('next-btn-text'),
+      statusHint: document.getElementById('status-hint'),
+
+      endScreen: document.getElementById('end-screen'),
+      finalFirstTry: document.getElementById('final-first-try'),
+      finalAccuracy: document.getElementById('final-accuracy'),
+      reviewQuestionsBtn: document.getElementById('review-questions-btn'),
+      playAgainBtn: document.getElementById('play-again-btn')
+    };
+
+    /**
+     * CẬP NHẬT THANH TIẾN TRÌNH & 20 Ô CÂU HỎI
+     */
+    function updateHeaderAndProgress() {
+      const completedCount = questionStates.filter((s) => s.solved).length;
+      const firstTryCount = questionStates.filter((s) => s.firstTryCorrect === true).length;
+
+      els.firstTryBadge.textContent = `${firstTryCount}/20`;
+      els.completedText.innerHTML = `Đã hoàn thành: <strong class="text-white">${completedCount}</strong>/20 câu`;
+      els.questionCounter.textContent = `Câu ${currentIndex + 1} / 20`;
+
+      const percent = Math.round(((currentIndex + 1) / QUESTIONS.length) * 100);
+      els.progressBar.style.width = `${percent}%`;
+
+      const q = QUESTIONS[currentIndex];
+      if (q.type === 'mcq') {
+        els.partBadge.textContent = 'PHẦN A • TRẮC NGHIỆM (15 CÂU)';
+        els.partBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30';
+      } else {
+        els.partBadge.textContent = 'PHẦN B • TRẢ LỜI NGẮN (5 CÂU)';
+        els.partBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      }
+
+      // Render 20 nút pill điều hướng nhanh
+      els.questionPills.innerHTML = '';
+      QUESTIONS.forEach((item, idx) => {
+        const st = questionStates[idx];
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.textContent = item.id;
+        pill.title = `Câu ${item.id} (${item.type === 'mcq' ? 'Trắc nghiệm' : 'Trả lời ngắn'})`;
+
+        let baseClass = 'h-7 rounded-lg text-xs font-bold font-mono-num transition flex items-center justify-center border ';
+        if (idx === currentIndex) {
+          baseClass += 'ring-2 ring-sky-400 scale-105 ';
+        }
+
+        if (st.solved) {
+          baseClass += 'bg-emerald-500/25 border-emerald-500/60 text-emerald-300';
+        } else if (st.wrongKeys.length > 0 || st.lastWrongFeedback) {
+          baseClass += 'bg-rose-500/25 border-rose-500/60 text-rose-300';
+        } else {
+          baseClass += 'bg-slate-800/80 border-slate-700/70 text-slate-400 hover:text-white hover:border-slate-500';
+        }
+
+        pill.className = baseClass;
+        pill.addEventListener('click', () => {
+          currentIndex = idx;
+          showQuizView();
+          renderCurrentQuestion();
+        });
+        els.questionPills.appendChild(pill);
+      });
+    }
+
+    /**
+     * HIỂN THỊ HỘP PHẢN HỒI ĐÚNG (XANH LÁ) HOẶC SAI (ĐỎ)
+     */
+    function renderFeedback(state, question) {
+      if (state.solved) {
+        els.feedbackBox.className = 'mt-5 rounded-2xl p-4 sm:p-5 border bg-emerald-950/75 border-emerald-500/60 text-emerald-100 animate-pop';
+        els.feedbackIcon.className = 'w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-md shadow-emerald-500/30';
+        els.feedbackIcon.innerHTML = `
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        `;
+        els.feedbackTitle.className = 'font-bold text-base text-emerald-300';
+        els.feedbackTitle.textContent = 'Chính xác! Tuyệt vời!';
+
+        if (question.type === 'short') {
+          els.feedbackOfficialAnswer.classList.remove('hidden');
+          els.feedbackOfficialAnswer.innerHTML = `Đáp án chính thức: <span class="text-white font-mono-num text-base">${question.officialAnswer}</span>`;
+        } else {
+          els.feedbackOfficialAnswer.classList.add('hidden');
+        }
+
+        els.feedbackExplanation.innerHTML = `<strong class="text-emerald-300">Giải thích:</strong> ${question.explanation}`;
+        els.feedbackBox.classList.remove('hidden');
+        return;
+      }
+
+      if (state.lastWrongFeedback) {
+        els.feedbackBox.className = 'mt-5 rounded-2xl p-4 sm:p-5 border bg-rose-950/75 border-rose-500/60 text-rose-100 animate-shake';
+        els.feedbackIcon.className = 'w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-md shadow-rose-500/30';
+        els.feedbackIcon.innerHTML = `
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        `;
+        els.feedbackTitle.className = 'font-bold text-base text-rose-300';
+        els.feedbackTitle.textContent = state.lastWrongFeedback;
+        els.feedbackOfficialAnswer.classList.add('hidden');
+        els.feedbackExplanation.textContent = question.type === 'mcq'
+          ? 'Đáp án sai đã được đánh dấu màu đỏ. Mời bạn chọn lại một phương án khác!'
+          : 'Kết quả chưa khớp với đáp án. Hãy kiểm tra lại đơn vị và phép tính rồi nhập lại nhé!';
+        els.feedbackBox.classList.remove('hidden');
+        return;
+      }
+
+      els.feedbackBox.classList.add('hidden');
+    }
+
+    /**
+     * RENDER CÂU HỎI HIỆN TẠI
+     */
+    function renderCurrentQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const state = questionStates[currentIndex];
+
+      updateHeaderAndProgress();
+
+      // Số thứ tự và nội dung câu hỏi
+      els.qNumberBox.textContent = q.id;
+      els.questionText.innerHTML = q.question;
+
+      // Xử lý hiển thị theo loại câu hỏi
+      if (q.type === 'mcq') {
+        els.mcqContainer.classList.remove('hidden');
+        els.shortAnswerContainer.classList.add('hidden');
+        renderMCQOptions(q, state);
+      } else {
+        els.mcqContainer.classList.add('hidden');
+        els.shortAnswerContainer.classList.remove('hidden');
+        renderShortAnswer(q, state);
+      }
+
+      // Hiển thị hộp phản hồi
+      renderFeedback(state, q);
+
+      // Cập nhật nút Điều hướng
+      els.prevBtn.disabled = currentIndex === 0;
+      els.nextBtn.disabled = !state.solved;
+
+      if (currentIndex === QUESTIONS.length - 1) {
+        els.nextBtnText.textContent = 'Hoàn thành & Xem kết quả';
+      } else {
+        els.nextBtnText.textContent = 'Câu tiếp theo';
+      }
+
+      if (state.solved) {
+        els.statusHint.textContent = 'Bạn đã vượt qua câu này! Nhấn tiếp tục.';
+        els.statusHint.className = 'text-xs text-emerald-400 font-medium text-center hidden sm:block';
+      } else {
+        els.statusHint.textContent = q.type === 'mcq'
+          ? 'Chọn đáp án đúng để tiếp tục'
+          : 'Nhập đúng đáp án số để mở khóa câu tiếp theo';
+        els.statusHint.className = 'text-xs text-slate-400 text-center hidden sm:block';
+      }
+    }
+
+    /**
+     * RENDER 4 PHƯƠNG ÁN TRẮC NGHIỆM (PHẦN A)
+     */
+    function renderMCQOptions(q, state) {
+      els.mcqContainer.innerHTML = '';
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        const isWrongPicked = state.wrongKeys.includes(opt.key);
+        const isCorrectPicked = state.solved && opt.key === q.correctKey;
+
+        let btnClasses = 'option-btn w-full text-left p-4 rounded-2xl border-2 flex items-center gap-3.5 ';
+        let badgeClasses = 'w-9 h-9 rounded-xl font-extrabold font-mono-num text-sm flex items-center justify-center shrink-0 transition ';
+        let statusIconHTML = '';
+
+        if (isCorrectPicked) {
+          btnClasses += 'option-correct animate-correct-glow';
+          badgeClasses += 'bg-white text-emerald-700';
+          statusIconHTML = `
+            <span class="ml-auto shrink-0 w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+              <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </span>
+          `;
+        } else if (isWrongPicked) {
+          btnClasses += 'option-wrong opacity-90 cursor-not-allowed';
+          badgeClasses += 'bg-white text-rose-700';
+          statusIconHTML = `
+            <span class="ml-auto shrink-0 w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+              <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </span>
+          `;
+        } else {
+          btnClasses += 'bg-slate-900/65 border-slate-700/80 text-slate-100';
+          badgeClasses += 'bg-slate-800 text-sky-300 border border-slate-700';
+        }
+
+        btn.className = btnClasses;
+        // Nếu câu hỏi đã giải xong, hoặc đáp án này đã bị chọn sai thì vô hiệu hóa nút này
+        btn.disabled = state.solved || isWrongPicked;
+
+        btn.innerHTML = `
+          <span class="${badgeClasses}">${opt.key}</span>
+          <span class="text-sm sm:text-base font-medium leading-snug">${opt.text}</span>
+          ${statusIconHTML}
+        `;
+
+        btn.addEventListener('click', () => handleSelectMCQ(opt.key));
+        els.mcqContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * XỬ LÝ KHI NGƯỜI CHƠI CHỌN ĐÁP ÁN TRẮC NGHIỆM
+     */
+    function handleSelectMCQ(selectedKey) {
+      const q = QUESTIONS[currentIndex];
+      const state = questionStates[currentIndex];
+      if (state.solved || state.wrongKeys.includes(selectedKey)) return;
+
+      if (selectedKey === q.correctKey) {
+        // ĐÚNG -> Xanh lá + mở khóa câu tiếp theo
+        state.solved = true;
+        if (state.firstTryCorrect === null) {
+          state.firstTryCorrect = true;
+        }
+        state.lastWrongFeedback = '';
+        SoundFX.playCorrect();
+      } else {
+        // SAI -> Đỏ + cho phép chọn lại đáp án khác
+        if (state.firstTryCorrect === null) {
+          state.firstTryCorrect = false;
+        }
+        state.wrongKeys.push(selectedKey);
+        state.lastWrongFeedback = `Phương án ${selectedKey} chưa chính xác! Hãy chọn lại đáp án khác.`;
+        SoundFX.playWrong();
+      }
+
+      renderCurrentQuestion();
+    }
+
+    /**
+     * RENDER Ô NHẬP TRẢ LỜI NGẮN (PHẦN B)
+     */
+    function renderShortAnswer(q, state) {
+      els.shortAnswerInput.value = state.userInput;
+      els.shortAnswerInput.disabled = state.solved;
+      els.checkShortBtn.disabled = state.solved;
+
+      if (state.solved) {
+        els.shortAnswerInput.className = 'flex-1 px-4 py-3.5 rounded-xl bg-emerald-950/70 border-2 border-emerald-400 text-emerald-200 font-mono-num text-lg font-bold focus:outline-none transition';
+        els.checkShortBtn.className = 'px-6 py-3.5 rounded-xl bg-emerald-600 text-white font-bold text-sm sm:text-base opacity-90 cursor-default flex items-center justify-center gap-2 shrink-0';
+        els.checkShortBtn.innerHTML = `
+          <span>Đã chính xác</span>
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        `;
+      } else if (state.lastWrongFeedback) {
+        els.shortAnswerInput.className = 'flex-1 px-4 py-3.5 rounded-xl bg-rose-950/60 border-2 border-rose-500 text-rose-100 font-mono-num text-lg font-bold focus:outline-none focus:border-rose-400 transition';
+        els.checkShortBtn.className = 'px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-sky-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2 shrink-0';
+        els.checkShortBtn.innerHTML = `
+          <span>Kiểm tra lại</span>
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        `;
+      } else {
+        els.shortAnswerInput.className = 'flex-1 px-4 py-3.5 rounded-xl bg-slate-800/90 border-2 border-slate-600 text-white font-mono-num text-lg font-bold placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:border-sky-400 transition';
+        els.checkShortBtn.className = 'px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-sky-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2 shrink-0';
+        els.checkShortBtn.innerHTML = `
+          <span>Kiểm tra</span>
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        `;
+      }
+
+      if (!state.solved) {
+        setTimeout(() => els.shortAnswerInput.focus(), 50);
+      }
+    }
+
+    /**
+     * CHUẨN HÓA SỐ NGƯỜI CHƠI NHẬP VÀO (CHẤP NHẬN DẤU PHẨY VÀ CHẤM)
+     */
+    function parseNumericAnswer(rawStr) {
+      if (!rawStr) return NaN;
+      // Lấy phần số đầu tiên (kể cả dấu âm/dương và dấu thập phân , hoặc .)
+      const cleaned = rawStr.trim().replace(/,/g, '.');
+      const match = cleaned.match(/^[-+]?\d+(\.\d+)?/);
+      if (!match) return NaN;
+      return parseFloat(match[0]);
+    }
+
+    /**
+     * XỬ LÝ KIỂM TRA ĐÁP ÁN PHẦN TRẢ LỜI NGẮN
+     */
+    function handleCheckShortAnswer() {
+      const q = QUESTIONS[currentIndex];
+      const state = questionStates[currentIndex];
+      if (state.solved) return;
+
+      const raw = els.shortAnswerInput.value;
+      state.userInput = raw;
+
+      const numVal = parseNumericAnswer(raw);
+      if (Number.isNaN(numVal)) {
+        state.lastWrongFeedback = 'Vui lòng nhập một giá trị số hợp lệ!';
+        SoundFX.playWrong();
+        renderCurrentQuestion();
+        return;
+      }
+
+      // So sánh với sai số cực nhỏ (1e-4) để chấp nhận 4, 4.0, 4,00...
+      const isCorrect = q.acceptedValues.some((target) => Math.abs(numVal - target) < 1e-4);
+
+      if (isCorrect) {
+        state.solved = true;
+        if (state.firstTryCorrect === null) {
+          state.firstTryCorrect = true;
+        }
+        state.lastWrongFeedback = '';
+        SoundFX.playCorrect();
+      } else {
+        if (state.firstTryCorrect === null) {
+          state.firstTryCorrect = false;
+        }
+        state.lastWrongFeedback = 'Sai rồi! Hãy tính toán và thử nhập lại nhé.';
+        SoundFX.playWrong();
+      }
+
+      renderCurrentQuestion();
+    }
+
+    /**
+     * CHUYỂN MÀN HÌNH TỔNG KẾT / MÀN HÌNH CHƠI
+     */
+    function showEndScreen() {
+      els.quizMain.classList.add('hidden');
+      els.endScreen.classList.remove('hidden');
+
+      const firstTryCount = questionStates.filter((s) => s.firstTryCorrect === true).length;
+      const accuracy = Math.round((firstTryCount / QUESTIONS.length) * 100);
+
+      els.finalFirstTry.textContent = `${firstTryCount} / 20`;
+      els.finalAccuracy.textContent = `${accuracy}%`;
+      SoundFX.playVictory();
+    }
+
+    function showQuizView() {
+      els.endScreen.classList.add('hidden');
+      els.quizMain.classList.remove('hidden');
+    }
+
+    /**
+     * KHỞI ĐỘNG LẠI TRÒ CHƠI
+     */
+    function resetGame() {
+      currentIndex = 0;
+      questionStates = createInitialStates();
+      showQuizView();
+      renderCurrentQuestion();
+    }
+
+    /**
+     * SỰ KIỆN NÚT BẤM & PHÍM TẮT
+     */
+    els.checkShortBtn.addEventListener('click', handleCheckShortAnswer);
+
+    els.shortAnswerInput.addEventListener('input', (e) => {
+      questionStates[currentIndex].userInput = e.target.value;
+    });
+
+    els.shortAnswerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (questionStates[currentIndex].solved) {
+          els.nextBtn.click();
+        } else {
+          handleCheckShortAnswer();
+        }
+      }
+    });
+
+    els.prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderCurrentQuestion();
+      }
+    });
+
+    els.nextBtn.addEventListener('click', () => {
+      if (!questionStates[currentIndex].solved) return;
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        showEndScreen();
+      }
+    });
+
+    els.soundToggleBtn.addEventListener('click', () => {
+      SoundFX.enabled = !SoundFX.enabled;
+      els.soundOnIcon.classList.toggle('hidden', !SoundFX.enabled);
+      els.soundOffIcon.classList.toggle('hidden', SoundFX.enabled);
+      if (SoundFX.enabled) SoundFX.playCorrect();
+    });
+
+    els.resetGameBtn.addEventListener('click', resetGame);
+    els.playAgainBtn.addEventListener('click', resetGame);
+    els.reviewQuestionsBtn.addEventListener('click', () => {
+      currentIndex = 0;
+      showQuizView();
+      renderCurrentQuestion();
+    });
+
+    /**
+     * HIỆU ỨNG CANVAS: MÔ PHỎNG CÁC PHÂN TỬ KHÍ CHUYỂN ĐỘNG HỖN LOẠN
+     */
+    function initGasBackground() {
+      const canvas = document.getElementById('gas-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const particleCount = Math.min(42, Math.floor((width * height) / 28000));
+      const particles = Array.from({ length: particleCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 1.1,
+        vy: (Math.random() - 0.5) * 1.1,
+        r: Math.random() * 2.2 + 1.2,
+        color: Math.random() > 0.5 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(129, 140, 248, 0.45)'
+      }));
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Va chạm đàn hồi với thành bình (mép màn hình)
+          if (p.x < p.r || p.x > width - p.r) p.vx *= -1;
+          if (p.y < p.r || p.y > height - p.r) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+
+          // Nối đường mờ giữa các phân tử gần nhau
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(148, 163, 184, ${0.12 * (1 - dist / 130)})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    // Khởi chạy ứng dụng
+    window.addEventListener('load', () => {
+      initGasBackground();
+      resetGame();
+    });
+  </script>
+</body>
+</html>
